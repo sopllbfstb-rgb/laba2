@@ -3,7 +3,6 @@ package com.example;
 import java.sql.*;
 
 public class DatabaseUtil {
-    // Используем существующую базу данных "postgres"
     private static final String URL = "jdbc:postgresql://localhost:5432/postgres";
     private static final String USER = "postgres";
     private static final String PASSWORD = "gavno005";
@@ -12,89 +11,90 @@ public class DatabaseUtil {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
-    public static void createTablesIfNotExist() {
-        String[] queries = {
-                "CREATE TABLE IF NOT EXISTS math_results (" +
-                        "id SERIAL PRIMARY KEY, operation VARCHAR(50), operand1 VARCHAR(50), " +
-                        "operand2 VARCHAR(50), result VARCHAR(100), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)",
-
-                "CREATE TABLE IF NOT EXISTS string_results (" +
-                        "id SERIAL PRIMARY KEY, operation VARCHAR(50), input TEXT, " +
-                        "result TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)",
-
-                "CREATE TABLE IF NOT EXISTS integer_check_results (" +
-                        "id SERIAL PRIMARY KEY, input_value VARCHAR(50), is_integer BOOLEAN, " +
-                        "is_even BOOLEAN, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
+    public static void createTables() {
+        String[] запросы = {
+                "CREATE TABLE IF NOT EXISTS stringbuffer_results (id SERIAL PRIMARY KEY, operation VARCHAR(100), input TEXT, result TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)",
+                "CREATE TABLE IF NOT EXISTS matrix_results (id SERIAL PRIMARY KEY, matrix_name VARCHAR(50), matrix_data TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)",
+                "CREATE TABLE IF NOT EXISTS sort_results (id SERIAL PRIMARY KEY, array_original TEXT, array_sorted_asc TEXT, array_sorted_desc TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)",
+                "CREATE TABLE IF NOT EXISTS student_worker_results (id SERIAL PRIMARY KEY, name VARCHAR(100), age INT, salary DOUBLE PRECISION, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
         };
-
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
-            for (String query : queries) {
-                stmt.execute(query);
+            for (String запрос : запросы) {
+                stmt.execute(запрос);
             }
-            System.out.println(" Таблицы успешно созданы в базе данных 'postgres'!");
+            System.out.println("Таблицы успешно созданы");
         } catch (SQLException e) {
-            System.err.println(" Ошибка создания таблиц: " + e.getMessage());
+            System.out.println("Ошибка создания таблиц: " + e.getMessage());
         }
     }
 
-    public static void showAllTables() {
-        String query = "SELECT tablename FROM pg_tables WHERE schemaname = 'public'";
+    public static void showTables() {
+        String запрос = "SELECT tablename FROM pg_tables WHERE schemaname='public'";
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(query)) {
-
-            System.out.println("\n=== Таблицы в PostgreSQL (БД: postgres) ===");
-            boolean hasTables = false;
+             ResultSet rs = stmt.executeQuery(запрос)) {
+            System.out.println("\nТаблицы в PostgreSQL:");
+            boolean естьТаблицы = false;
             while (rs.next()) {
-                String tableName = rs.getString("tablename");
-                System.out.println(" " + tableName);
-                hasTables = true;
+                System.out.println(" - " + rs.getString("tablename"));
+                естьТаблицы = true;
             }
-            if (!hasTables) {
-                System.out.println("Таблицы не найдены.");
+            if (!естьТаблицы) {
+                System.out.println("Таблицы не найдены. Выберите пункт 6 для создания таблиц.");
             }
         } catch (SQLException e) {
-            System.err.println(" Ошибка: " + e.getMessage());
+            System.out.println("Ошибка: " + e.getMessage());
         }
     }
 
-    public static void saveMathResult(String op, String a, String b, String res) {
-        String sql = "INSERT INTO math_results(operation, operand1, operand2, result) VALUES(?,?,?,?)";
+    public static void saveStringBufferResult(String операция, String входныеДанные, String результат) {
+        String sql = "INSERT INTO stringbuffer_results(operation, input, result) VALUES(?,?,?)";
         try (Connection conn = getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, op);
-            pstmt.setString(2, a);
-            pstmt.setString(3, b);
-            pstmt.setString(4, res);
+            pstmt.setString(1, операция);
+            pstmt.setString(2, входныеДанные);
+            pstmt.setString(3, результат);
             pstmt.executeUpdate();
-            System.out.println(" Сохранено в PostgreSQL: " + op + " = " + res);
+            System.out.println("Сохранено в базу данных: " + операция);
         } catch (SQLException e) {
-            System.err.println(" Ошибка сохранения: " + e.getMessage());
+            System.out.println("Ошибка сохранения: " + e.getMessage());
         }
     }
 
-    public static void saveStringResult(String op, String input, String result) {
-        String sql = "INSERT INTO string_results(operation, input, result) VALUES(?,?,?)";
+    public static void saveMatrix(String имяМатрицы, String данныеМатрицы) {
+        String sql = "INSERT INTO matrix_results(matrix_name, matrix_data) VALUES(?,?)";
         try (Connection conn = getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, op);
-            pstmt.setString(2, input);
-            pstmt.setString(3, result);
+            pstmt.setString(1, имяМатрицы);
+            pstmt.setString(2, данныеМатрицы);
             pstmt.executeUpdate();
-            System.out.println(" Сохранено в PostgreSQL: " + op);
+            System.out.println("Матрица сохранена: " + имяМатрицы);
         } catch (SQLException e) {
-            System.err.println(" Ошибка сохранения: " + e.getMessage());
+            System.out.println("Ошибка сохранения матрицы: " + e.getMessage());
         }
     }
 
-    public static void saveIntegerCheck(String val, boolean isInt, boolean isEven) {
-        String sql = "INSERT INTO integer_check_results(input_value, is_integer, is_even) VALUES(?,?,?)";
+    public static void saveSortResult(String оригинал, String по_возрастанию, String по_убыванию) {
+        String sql = "INSERT INTO sort_results(array_original, array_sorted_asc, array_sorted_desc) VALUES(?,?,?)";
         try (Connection conn = getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, val);
-            pstmt.setBoolean(2, isInt);
-            pstmt.setBoolean(3, isEven);
+            pstmt.setString(1, оригинал);
+            pstmt.setString(2, по_возрастанию);
+            pstmt.setString(3, по_убыванию);
             pstmt.executeUpdate();
-            System.out.println(" Сохранено в PostgreSQL: " + val);
+            System.out.println("Результаты сортировки сохранены в базу данных");
         } catch (SQLException e) {
-            System.err.println("Ошибка сохранения: " + e.getMessage());
+            System.out.println("Ошибка сохранения: " + e.getMessage());
+        }
+    }
+
+    public static void saveStudentWorker(String имя, int возраст, double зарплата) {
+        String sql = "INSERT INTO student_worker_results(name, age, salary) VALUES(?,?,?)";
+        try (Connection conn = getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, имя);
+            pstmt.setInt(2, возраст);
+            pstmt.setDouble(3, зарплата);
+            pstmt.executeUpdate();
+            System.out.println("Данные студента/работника сохранены в базу данных");
+        } catch (SQLException e) {
+            System.out.println("Ошибка сохранения: " + e.getMessage());
         }
     }
 }

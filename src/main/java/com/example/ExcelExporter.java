@@ -1,52 +1,51 @@
 package com.example;
 
-import java.sql.*;
-import java.io.FileOutputStream;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.FileOutputStream;
+import java.sql.*;
 
 public class ExcelExporter {
-    public static void exportAllToExcel() {
-        String[] tables = {"math_results", "string_results", "integer_check_results"};
+    public static void exportAll() {
+        String[][] экспорт = {
+                {"stringbuffer_results", "stringbuffer_export.xlsx"},
+                {"matrix_results", "matrix_export.xlsx"},
+                {"sort_results", "sort_export.xlsx"},
+                {"student_worker_results", "student_worker_export.xlsx"}
+        };
+        for (String[] exp : экспорт) {
+            экспортироватьТаблицу(exp[0], exp[1]);
+        }
+        System.out.println("Все данные экспортированы в Excel файлы");
+    }
 
-        try (Workbook workbook = new XSSFWorkbook()) {
-            for (String table : tables) {
-                Sheet sheet = workbook.createSheet(table);
-                String query = "SELECT * FROM " + table;
+    private static void экспортироватьТаблицу(String имяТаблицы, String имяФайла) {
+        try (Workbook книга = new XSSFWorkbook(); Connection conn = DatabaseUtil.getConnection()) {
+            Sheet лист = книга.createSheet(имяТаблицы);
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery("SELECT * FROM " + имяТаблицы);
+            ResultSetMetaData метаданные = rs.getMetaData();
+            int колвоСтолбцов = метаданные.getColumnCount();
 
-                try (Connection conn = DatabaseUtil.getConnection();
-                     Statement stmt = conn.createStatement();
-                     ResultSet rs = stmt.executeQuery(query)) {
+            Row заголовок = лист.createRow(0);
+            for (int i = 1; i <= колвоСтолбцов; i++) {
+                заголовок.createCell(i - 1).setCellValue(метаданные.getColumnName(i));
+            }
 
-                    ResultSetMetaData meta = rs.getMetaData();
-                    int columnCount = meta.getColumnCount();
-
-                    // Создаем заголовок
-                    Row header = sheet.createRow(0);
-                    for (int i = 1; i <= columnCount; i++) {
-                        header.createCell(i - 1).setCellValue(meta.getColumnName(i));
-                    }
-
-                    // Заполняем данные
-                    int rowNum = 1;
-                    while (rs.next()) {
-                        Row row = sheet.createRow(rowNum++);
-                        for (int i = 1; i <= columnCount; i++) {
-                            row.createCell(i - 1).setCellValue(rs.getString(i));
-                        }
-                    }
-                    System.out.println(" Экспортирована таблица: " + table);
-                } catch (SQLException e) {
-                    System.out.println("  Таблица " + table + " не найдена или пуста");
+            int номерСтроки = 1;
+            while (rs.next()) {
+                Row строка = лист.createRow(номерСтроки++);
+                for (int i = 1; i <= колвоСтолбцов; i++) {
+                    строка.createCell(i - 1).setCellValue(rs.getString(i));
                 }
             }
 
-            try (FileOutputStream out = new FileOutputStream("database_export.xlsx")) {
-                workbook.write(out);
+            try (FileOutputStream out = new FileOutputStream(имяФайла)) {
+                книга.write(out);
             }
-            System.out.println("\n Данные экспортированы в файл: database_export.xlsx");
+            System.out.println("Экспортировано: " + имяФайла);
         } catch (Exception e) {
-            System.err.println("Ошибка экспорта: " + e.getMessage());
+            System.out.println("Не удалось экспортировать " + имяТаблицы + ": " + e.getMessage());
         }
     }
 }

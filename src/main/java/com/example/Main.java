@@ -1,72 +1,57 @@
 package com.example;
 
+
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-
-        System.out.println("");
-        System.out.println("   КОНСОЛЬНОЕ ПРИЛОЖЕНИЕ С POSTGRESQL");
-        System.out.println("");
-
-        // Создаем таблицы при запуске
-        DatabaseUtil.createTablesIfNotExist();
+        DatabaseUtil.createTables();
 
         while (true) {
-            System.out.println("\n");
-            System.out.println("                    ГЛАВНОЕ МЕНЮ");
-            System.out.println("");
-            System.out.println(" 1. ЧАСТЬ 1: Математические операции");
-            System.out.println("    - Сложение, вычитание, умножение, деление");
-            System.out.println("    - Деление по модулю, модуль числа, степень");
-            System.out.println(" 2. ЧАСТЬ 2: Строки (длина, объединение, сравнение)");
-            System.out.println(" 3. ЧАСТЬ 3: Проверка на целое и четность");
-            System.out.println(" 4. ЧАСТЬ 4: Строки (substring, регистры, endsWith)");
-            System.out.println(" 5. Вывести все таблицы из PostgreSQL");
-            System.out.println(" 6. Создать таблицы заново");
-            System.out.println(" 7. Сохранить все данные в Excel");
-            System.out.println(" 0. Выход");
-            System.out.println("------------------------------------");
-            System.out.print("Выберите пункт от 1 до 7: ");
+            System.out.println("\n==================================================");
+            System.out.println("    ЛАБОРАТОРНАЯ РАБОТА (StringBuffer + ООП)");
+            System.out.println("==================================================");
+            System.out.println("1. Часть 1: StringBuffer (обратный порядок + добавление)");
+            System.out.println("2. Часть 2: Матрицы 7x7 (умножение)");
+            System.out.println("3. Часть 3: Сортировка пузырьком (35 элементов)");
+            System.out.println("4. Часть 4: Абстрактный класс Student + Worker");
+            System.out.println("5. Показать все таблицы");
+            System.out.println("6. Создать таблицы");
+            System.out.println("7. Экспортировать все данные в Excel");
+            System.out.println("0. Выход");
+            System.out.print("Выберите пункт от 1 до 7 ");
 
-            int choice;
-            try {
-                choice = scanner.nextInt();
-            } catch (Exception e) {
-                System.out.println(" Ошибка! Введите число.");
-                scanner.nextLine();
-                continue;
-            }
+            int выбор = scanner.nextInt();
 
-            switch (choice) {
+            switch (выбор) {
                 case 1:
-                    Part1MathApp.run(scanner);
+                    Part1MenuHandler.run(scanner);
                     break;
                 case 2:
-                    Part2StringApp.run(scanner);
+                    Part2MenuHandler.run(scanner);
                     break;
                 case 3:
-                    Part3IntegerCheckApp.run(scanner);
+                    Part3MenuHandler.run(scanner);
                     break;
                 case 4:
-                    Part4StringSubApp.run(scanner);
+                    Part4MenuHandler.run(scanner);
                     break;
                 case 5:
-                    DatabaseUtil.showAllTables();
+                    DatabaseUtil.showTables();
                     break;
                 case 6:
-                    DatabaseUtil.createTablesIfNotExist();
+                    DatabaseUtil.createTables();
                     break;
                 case 7:
-                    ExcelExporter.exportAllToExcel();
+                    ExcelExporter.exportAll();
                     break;
                 case 0:
-                    System.out.println("\n досики");
+                    System.out.println("досики");
                     scanner.close();
                     return;
                 default:
-                    System.out.println(" Неверный выбор! Попробуйте снова.");
+                    System.out.println("Неверный выбор. Попробуйте снова.");
             }
         }
     }
